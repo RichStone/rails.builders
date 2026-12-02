@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
   root "home#index"
+  get "cohort-stats.json", to: "home#cohort_stats", defaults: { format: :json }, format: false
   get "join", to: "sessions#new", defaults: { joining: true }
   post "join", to: "sessions#create", defaults: { joining: true }
   get "sign-in", to: "sessions#new"

@@ -13,6 +13,24 @@ class HomeController < ApplicationController
     @upcoming_sessions = sessions.upcoming.limit(3)
   end
 
+  def cohort_stats
+    stats = Rails.cache.fetch("public-cohort-stats", expires_in: 1.minute, skip_nil: true) do
+      program = Program.first
+      if program
+        {
+          starts: program.countdown_starts_at.iso8601,
+          finishes: program.countdown_ends_at.iso8601,
+          builders: User.active.count,
+          allTime: CommunityStatistic.find_by(id: 1)&.cohort_finishers_count || 0
+        }
+      end
+    end
+    return head :not_found unless stats
+
+    expires_in 1.minute, public: true
+    render json: stats
+  end
+
   def privacy; end
   def terms; end
 end

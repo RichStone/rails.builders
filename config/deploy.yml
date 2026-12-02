@@ -11,6 +11,9 @@ proxy:
     version: v0.10.2.20261119
   ssl: <%= ENV.fetch("KAMAL_PROXY_SSL") == "true" %>
   forward_headers: true
+  buffering:
+    requests: true
+    max_request_body: 41943040
   hosts:
     - rails.builders
     - www.rails.builders
