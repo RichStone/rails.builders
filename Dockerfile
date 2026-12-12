@@ -10,12 +10,14 @@
 ARG RUBY_VERSION=4.0.10
 
 # Rebuild the current Thruster release with the Go security patches.
-FROM --platform=$BUILDPLATFORM golang:1.27.4 AS thruster
+FROM --platform=$BUILDPLATFORM golang:1.27.5 AS thruster
 WORKDIR /src
 ADD https://github.com/basecamp/thruster.git#afa5f358a3aefb584294297e611137d3f2fc21ee .
 ARG TARGETOS TARGETARCH
-RUN go test ./... && \
-    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /thrust ./cmd/thrust
+RUN go get golang.org/x/net@v0.64.0 && \
+    go test ./... && \
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /thrust ./cmd/thrust && \
+    go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 -mode=binary /thrust
 
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
@@ -26,6 +28,7 @@ RUN gem update --system 4.0.23 --no-document
 
 # Install base packages
 RUN apt-get update -qq && \
+    apt-get install --only-upgrade --no-install-recommends -y libssl3t64 openssl openssl-provider-legacy && \
     apt-get install --no-install-recommends -y ca-certificates curl libjemalloc2 libvips sqlite3 && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
