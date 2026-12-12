@@ -28,7 +28,7 @@ RUN gem update --system 4.0.23 --no-document
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --only-upgrade --no-install-recommends -y libssl3t64 openssl openssl-provider-legacy && \
+    apt-get install --only-upgrade --no-install-recommends -y libc-bin libc6 libssl3t64 libzstd1 login.defs openssl openssl-provider-legacy passwd && \
     apt-get install --no-install-recommends -y ca-certificates curl libjemalloc2 libvips sqlite3 && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
