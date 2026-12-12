@@ -8,7 +8,7 @@ servers:
 proxy:
   run:
     repository: richwhale/kamal-proxy
-    version: v0.10.2.20261119
+    version: v0.10.2.20261212
   ssl: <%= ENV.fetch("KAMAL_PROXY_SSL") == "true" %>
   forward_headers: true
   buffering:
