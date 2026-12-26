@@ -1,17 +1,17 @@
-# Rebuild the current proxy release with the Go security patches and current CAs.
-# docker build --pull --platform linux/amd64 -f ops/proxy/Dockerfile -t richwhale/kamal-proxy:v0.10.2.20261212 .
-FROM --platform=$BUILDPLATFORM golang:1.27.5 AS build
-
+# Rebuild the private shared proxy from the reviewed upstream release.
+FROM golang:1.27.5 AS build
 WORKDIR /app
-ADD https://github.com/basecamp/kamal-proxy.git#3b4ad579bcf5db316a86d27bd896c1e30874f192 .
+ADD https://github.com/basecamp/kamal-proxy.git#ef6eb213914879a91f35be6e6c9153c287ea8d1c .
+RUN go mod verify && go test ./... && make build VERSION=0.10.5
 
-ARG TARGETOS TARGETARCH
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y ca-certificates && \
-    go get golang.org/x/net@v0.64.0 && \
-    go test ./... && \
-    GOOS=$TARGETOS GOARCH=$TARGETARCH make VERSION=0.10.2
+FROM richwhale/kamal-proxy@sha256:2b193530f7434006947e0ae9c3f2275665e104b1fd3329c306ddd20cbd131c38 AS previous
+FROM basecamp/kamal-proxy@sha256:0e725e198234631118d2cce77db396da1d558638099cb116fb556da3e813260c
 
-FROM basecamp/kamal-proxy@sha256:a686220c2aa42c4f9bbcfe851b1d21b2cedee0b5c389890c29d205282379da7c
-COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-COPY --from=build /app/bin/kamal-proxy /usr/local/bin/
+USER root
+RUN apt-get update -qq &&     DEBIAN_FRONTEND=noninteractive apt-get upgrade -y &&     rm -rf /var/lib/apt/lists/*
+
+COPY --from=previous /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build /app/bin/kamal-proxy /usr/local/bin/kamal-proxy
+
+USER kamal-proxy:kamal-proxy
+LABEL org.opencontainers.image.source="https://github.com/RichStone/rad.looplabs.cc"     org.opencontainers.image.revision="ef6eb213914879a91f35be6e6c9153c287ea8d1c"     org.opencontainers.image.version="0.10.5.20261226"

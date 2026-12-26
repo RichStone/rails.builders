@@ -7,8 +7,9 @@ servers:
 
 proxy:
   run:
-    repository: richwhale/kamal-proxy
-    version: v0.10.2.20261212
+    registry: ghcr.io
+    repository: richstone/looplabs-kamal-proxy
+    version: v0.10.5.20261226
   ssl: <%= ENV.fetch("KAMAL_PROXY_SSL") == "true" %>
   forward_headers: true
   buffering:
